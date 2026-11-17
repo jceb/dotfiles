@@ -15,15 +15,17 @@ use std/log
 def main [
   directory: string
   # Data directory that is mounted into the chroot
-  --mount_point (-m): string = ""
+  --mount-point (-m): string = ""
   # Mount point for the data directory; if mount point is set to /, bind mount directories for dev, proc and nix will be created inside the data directory (default: /data; or via env UCHROOT_MOUNT_POINT)
+  --volume (-v): string = ""
+  # Comma-separated list of additional volumes that are bind-mounted into the environment. Form: src:dst (via env UCHROOT_VOLUME)
   --packages (-p): string = ""
   # Comma-separated list of additional nix packages to be made available via nix, alongside nushell and busybox (default: nixos-26.05; or via env UCHROOT_PACKAGES)
   --channel (-c): string = ""
   # Nix channel to install packages from, e.g. nixos-unstable
   --flakes (-f): string = ""
   # Comma-separated list of additional flakes to be made available via nix (or via env UCHROOT_FLAKES)
-  --verbose (-v)
+  --verbose (-V)
   # Verbose log output (or via env UCHROOT_VERBOSE)
   --preserve-env (-P): string = ""
   # Comma-separated list of variables to preserve in the new environment (or via env UCHROOT_PRESERVE_ENV)
@@ -39,6 +41,7 @@ def main [
   let _channel = if ($channel | is-empty) { $env | get -o UCHROOT_CHANNEL | default "nixos-26.05" } else { $channel }
   let _flakes = if ($flakes | is-empty) { $env | get -o UCHROOT_FLAKES | default "" } else { $flakes }
   let _packages = if ($packages | is-empty) { $env | get -o UCHROOT_PACKAGES | default "" } else { $packages } | split row "," | append [nushell busybox] | where (is-not-empty) | each { $"nixpkgs/($_channel)#($in)" } | append ($_flakes | split row ",") | where (is-not-empty)
+  let _volumes = if ($volume | is-empty) { $env | get -o UCHROOT_VOLUME | default "" } else { "" } | split row "," | where (is-not-empty) | parse "{src}:{dst}" | insert dst_chroot {|row| $row.dst | path expand | path relative-to / | join-with-root-dir} | upsert src {|row| $row.src | path expand}
   let profile = "nix-profile" | join-with-root-dir
   let cmd = [nix profile add --profile $profile ...$_packages]
   log debug $"Executing: ($cmd | str join ' ')"
@@ -72,6 +75,12 @@ def main [
       ln -s ([/ ($profile | path basename) $dir] | path join) ($dir | join-with-root-dir)
     }
   }
+  $_volumes | each {|volume|
+    mkdir $volume.dst_chroot
+    let cmd = [sudo mount -o bind $volume.src $volume.dst_chroot]
+    log info $"Mounting additional volume: ($cmd | str join " ")"
+    run-external $cmd
+  }
   let unshare = (which unshare).0.path
   let envcmd = (which env).0.path
   let cmd = [$envcmd -i "PATH=/bin:/sbin"] | append ($_preserve_env | split row "," | each {|e| $'($e)=($env | get -o $e | default "")'}) | append [$unshare -rmU -R $root -w $_mount_point -- nu --no-config-file --no-history]
@@ -79,6 +88,10 @@ def main [
   log info $"Install additional packages with: ([nix profile add --profile $profile $"nixpkgs/($_channel)#PKG"] | str join ' ')"
   run-external $cmd
   log info "Cleaning up filesystem"
+  $_volumes | reverse | each {|volume|
+    sudo umount $volume.dst_chroot
+    rmdir $volume.dst_chroot # TODO: delete the directory tree upwards
+  }
   $profile_dirs | each {|dir|
     if ([$profile $dir] | path join | path exists) {
       rm ($dir | join-with-root-dir)
@@ -94,6 +107,6 @@ def main [
   glob $"($profile)-*-link" | each { rm $in }
   if ($root | path exists) {
     log info $"Remaining files and directories:\n(glob ([$root **] | path join) | skip 1 | take 100 | table -e)"
-    rmdir $root 
+    rmdir $root
   }
 }
