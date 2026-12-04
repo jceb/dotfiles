@@ -447,7 +447,7 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 ---- WINDOWS AND WORKSPACES ----
 --------------------------------
 
--- See https://wiki.hypr.land/Configuring/Basics/Window-Rules/
+-- See https://wiki.hypr.land/configuring/core/rules/window-rules/#window-rules
 -- and https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
 
 -- Example window rules that are useful
@@ -455,36 +455,46 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 -- Get window properties: hyprctl clients
 
 hl.window_rule({
-	name = "floating window - firefox",
+	name = "float all floating windows",
 	match = {
-		class = "xdg-desktop-portal-gtk",
+		float = true,
 	},
 	float = true,
 	center = true,
 	size = { "monitor_w / 2", "monitor_h / 2" },
 })
 
-hl.window_rule({
-	name = "floating window - thunderbird",
-	match = {
-		title = ".*Reminder.*",
-		class = "thunderbird",
-	},
-	float = true,
-	center = true,
-	size = { "monitor_w / 3", "monitor_h / 3" },
-})
+-- hl.window_rule({
+-- 	name = "floating window - firefox",
+-- 	match = {
+-- 		class = "xdg-desktop-portal-gtk",
+-- 	},
+-- 	float = true,
+-- 	center = true,
+-- 	size = { "monitor_w / 2", "monitor_h / 2" },
+-- })
 
-hl.window_rule({
-	name = "floating window - firefox lib",
-	match = {
-		title = "Library",
-		class = "firefox",
-	},
-	float = true,
-	center = true,
-	size = { "(monitor_w - 400)", "(monitor_h - 200)" },
-})
+-- hl.window_rule({
+-- 	name = "floating window - thunderbird",
+-- 	match = {
+-- 		title = ".*Reminder.*",
+-- 		class = "thunderbird",
+-- 	},
+-- 	float = true,
+-- 	center = true,
+-- 	size = { "monitor_w / 3", "monitor_h / 3" },
+-- })
+
+-- hl.window_rule({
+-- 	name = "floating window - firefox lib",
+-- 	match = {
+-- 		title = "Library",
+-- 		class = "firefox",
+-- 	},
+-- 	float = true,
+-- 	center = true,
+-- 	size = { "(monitor_w - 400)", "(monitor_h - 200)" },
+-- })
 
 hl.window_rule({
 	name = "floating windows title",
@@ -493,20 +503,20 @@ hl.window_rule({
 	},
 	float = true,
 	center = true,
-	size = { "monitor_w / 3", "monitor_h / 3" },
+	-- size = { "monitor_w / 3", "monitor_h / 3" },
 	-- workspace = "special:magic",
 })
 
-hl.window_rule({
-	name = "floating windows save",
-	match = {
-		title = ".*Save Attachment.*",
-	},
-	float = true,
-	center = true,
-	size = { "monitor_w / 2", "monitor_h / 2" },
-	-- workspace = "special:magic",
-})
+-- hl.window_rule({
+-- 	name = "floating windows save",
+-- 	match = {
+-- 		title = ".*Save Attachment.*",
+-- 	},
+-- 	float = true,
+-- 	center = true,
+-- 	size = { "monitor_w / 2", "monitor_h / 2" },
+-- 	-- workspace = "special:magic",
+-- })
 
 hl.window_rule({
 	name = "floating windows",
@@ -575,7 +585,6 @@ hl.window_rule({
 		fullscreen = false,
 		pin = false,
 	},
-
 	no_focus = true,
 })
 
@@ -591,7 +600,6 @@ hl.window_rule({
 hl.window_rule({
 	name = "move-hyprland-run",
 	match = { class = "hyprland-run" },
-
 	move = "20 monitor_h-120",
 	float = true,
 })
