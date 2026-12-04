@@ -282,6 +282,8 @@ export alias kk = kubectl kustomize
 export alias kw = kubectl krew
 export alias kx = kubectl explore
 
+export alias lo = libreoffice
+
 # export alias colors-load = source ~/.config/nushell/config.nu
 # export def colors-load {
 #   source ~/.config/nushell/config.nu
