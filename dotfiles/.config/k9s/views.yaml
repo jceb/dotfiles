@@ -9,6 +9,7 @@ views:
       - READY
       - STATUS
       - AGE
+  source.toolkit.fluxcd.io/v1/gitrepos: *flux
   helm.toolkit.fluxcd.io/v2/helmreleases: *flux
   notification.toolkit.fluxcd.io/v1beta3/alerts: *flux
   notification.toolkit.fluxcd.io/v1/receivers: *flux

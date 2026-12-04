@@ -8,7 +8,8 @@ aliases:
   rb: rolebindings
   np: networkpolicies
   hr: &hr helmreleases
-  hrp: &hrp helmrepositories
+  r: &hrp helmrepositories
+  hrp: *hrp
   hrepo: *hrp
   repo: *hrp
   g: &git gitrepositories
