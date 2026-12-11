@@ -521,7 +521,16 @@ hl.window_rule({
 hl.window_rule({
 	name = "floating windows",
 	match = {
-		class = "(pavucontrol|Scratchpad|Linphone|zoom)",
+		class = ".*(pavucontrol|Scratchpad|Linphone|zoom|flameshot).*",
+	},
+	float = true,
+	-- workspace = "special:magic",
+})
+
+hl.window_rule({
+	name = "floating windows",
+	match = {
+		title = ".*(pavucontrol|Scratchpad|Linphone|zoom|flameshot|Reminder).*",
 	},
 	float = true,
 	-- workspace = "special:magic",
